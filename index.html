@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Güneş Uzayında Penguen</title>
+    <style>
+        :root {
+            --unit: 1vmin;
+            --sun-size: 20;
+            --orbit-size: 30;
+            --penguin-width: 4;
+            --penguin-height: 5;
+            --orbit-radius: 15;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000; /* siyah uzay */
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+        .sun {
+            width: calc(var(--sun-size) * var(--unit));
+            height: calc(var(--sun-size) * var(--unit));
+            background: radial-gradient(circle at 30% 30%, #fff9c6, #ffeb3b, #ff9800);
+            border-radius: 50%;
+            box-shadow: 0 0 80px rgba(255,223,0,0.8);
+            position: relative;
+            animation: pulse 2s infinite alternate;
+            cursor: pointer;
+        }
+        @keyframes pulse {
+            from { box-shadow: 0 0 60px rgba(255,223,0,0.6); }
+            to { box-shadow: 0 0 100px rgba(255,223,0,1); }
+        }
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: calc(var(--orbit-size) * var(--unit));
+            height: calc(var(--orbit-size) * var(--unit));
+            margin-top: calc(-1 * var(--orbit-size) * var(--unit) / 2);
+            margin-left: calc(-1 * var(--orbit-size) * var(--unit) / 2);
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .penguin {
+            width: calc(var(--penguin-width) * var(--unit));
+            height: calc(var(--penguin-height) * var(--unit));
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-top: calc(-1 * var(--penguin-height) * var(--unit) / 2);
+            margin-left: calc(-1 * var(--penguin-width) * var(--unit) / 2);
+            /* position on orbit */
+            transform-origin: calc(-1 * var(--orbit-radius) * var(--unit)) 0;
+            transform: rotate(0deg) translate(calc(var(--orbit-radius) * var(--unit)));
+            animation: orbit 20s linear infinite;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .penguin img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        @keyframes orbit {
+            to { transform: rotate(360deg) translate(calc(var(--orbit-radius) * var(--unit))); }
+        }
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            pointer-events: none;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+        @media (max-width: 600px) {
+            :root {
+                --unit: 0.8vmin;
+            }
+        }
+        /* Button on sun */
+        .sun-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: calc(var(--sun-size) * var(--unit) * 0.8);
+            height: calc(var(--sun-size) * var(--unit) * 0.8);
+            margin-top: calc(-1 * var(--sun-size) * var(--unit) * 0.4);
+            margin-left: calc(-1 * var(--sun-size) * var(--unit) * 0.4);
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            color: #fff;
+            font-family: sans-serif;
+            font-size: 2vmin;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: all;
+            z-index: 6;
+            backdrop-filter: blur(2px);
+            transition: background 0.3s, transform 0.2s;
+        }
+        .sun-button:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(1.05);
+        }
+        .sun-button:active {
+            transform: scale(0.95);
+        }
+        /* Overlay for poem */
+        #poemOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            font-family: serif;
+            font-size: 2.5vmin;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 3vmin;
+            z-index: 1000;
+        }
+        #poemOverlay::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        #poemContent {
+            max-width: 85%;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.4);
+            padding: 2.5vmin;
+            border-radius: 12px;
+            position: relative;
+            z-index: 2;
+        }
+        /* Penguın name */
+        #penguinName {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-family: sans-serif;
+            font-size: 3.5vmin;
+            text-shadow: 0 0 8px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.6);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 4;
+        }
+        #penguinName.visible {
+            opacity: 1;
+        }
+        /* Login overlay */
+        #loginOverlay {
+            display: flex;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            color: #fff;
+            font-family: serif;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+        #loginOverlay::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        #loginForm {
+            background: rgba(0,0,0,0.6);
+            padding: 4vmin;
+            border-radius: 16px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        #loginForm label {
+            display: block;
+            margin-bottom: 1vmin;
+            font-size: 2.5vmin;
+        }
+        #loginForm input[type="text"] {
+            width: 100%;
+            padding: 1vmin;
+            margin-bottom: 2vmin;
+            border: none;
+            border-radius: 8px;
+            font-size: 2vmin;
+            text-align: center;
+        }
+        #loginForm button {
+            background: #ffeb3b;
+            border: none;
+            padding: 1vmin 2vmin;
+            font-size: 2vmin;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #loginForm button:hover {
+            background: #fff9c6;
+        }
+        #loginError {
+            color: #ff5252;
+            margin-top: 2vmin;
+            font-size: 2vmin;
+            min-height: 2.5vmin;
+        }
+        /* Audio element (hidden) */
+        #backgroundMusic {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login overlay (shown initially) -->
+    <div id="loginOverlay">
+        <div id="loginForm">
+            <label for="dateInput">TANIŞMA TARİHİ</label>
+            <input type="text" id="dateInput" placeholder="dd.mm.yyyy" autocomplete="off">
+            <button id="loginBtn">Giriş</button>
+            <div id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- Main content (hidden until login) -->
+    <div id="mainContent" style="display:none;">
+        <div class="stars" id="stars"></div>
+        <div class="sun"></div>
+        <div class="orbit">
+            <div class="penguin">
+                <img src="a-baby-penguin-waddling-across-the-ice-with-its-wings-outstretched-for-balance-ai-generated-photo.jpg" alt="Penguin">
+            </div>
+        </div>
+        <!-- Button placed over sun -->
+        <div class="sun-button" id="sunButton">Güneş</div>
+        <div id="penguinName">Yiğit</div>
+
+        <!-- Poem overlay -->
+        <div id="poemOverlay">
+            <div id="poemContent">
+                Penguen üzerine tıklayınca<br>
+                Gecenin tüm karanlığını tek bir ihtimalle silen,<br>
+                Üzerime doğduğu an zamanı tamamen durduran.<br>
+                Nereye gidersem gideyim zihnimde taşıdığım,<br>
+                En güzel satırlarımın asıl ve tek sahibi...<br>
+                Şüphe yok, bu yörüngenin merkezi sadece sensin.
+            </div>
+        </div>
+
+        <!-- Audio element for the song (local file) -->
+        <audio id="backgroundMusic" loop>
+            <source src="mp3indirdur-Rafat-Hasanli-Kadin.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+    </div>
+
+    <script>
+        // Generate stars
+        const starsContainer = document.getElementById('stars');
+        const starCount = 150;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2;
+            star.style.width = `${size}vmin`;
+            star.style.height = `${size}vmin`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            star.style.animationDelay = `${Math.random() * 2}s`;
+            starsContainer.appendChild(star);
+        }
+        // Add twinkle animation via CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            .star {
+                animation: twinkle infinite ease-in-out;
+            }
+            @keyframes twinkle {
+                0%, 100% { opacity: 0.4; }
+                50% { opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Audio feedback function (beep using Web Audio API)
+        function playFeedbackSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 800; // Hz
+                gainNode.gain.setValueAtTime(0.001, ctx.currentTime); // avoid click
+                gainNode.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                oscillator.start(ctx.currentTime);
+                oscillator.stop(ctx.currentTime + 0.2);
+            } catch (e) {
+                console.warn('Web Audio API not available', e);
+            }
+        }
+
+        // Penguin click → show poem (optional, keep if desired)
+        document.querySelector('.penguin').addEventListener('click', () => {
+            document.getElementById('poemOverlay').style.display = 'flex';
+            playFeedbackSound();
+        });
+        // Click overlay to close
+        document.getElementById('poemOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('poemOverlay')) {
+                document.getElementById('poemOverlay').style.display = 'none';
+            }
+        });
+
+        // Sun button click → show poem
+        document.getElementById('sunButton').addEventListener('click', () => {
+            document.getElementById('poemOverlay').style.display = 'flex';
+            playFeedbackSound();
+        });
+
+        // Optional: sun click (without button) could still show name if desired
+        // Commented out as per request: button only triggers poem.
+        /*
+        document.querySelector('.sun').addEventListener('click', (e) => {
+            const nameDiv = document.getElementById('penguinName');
+            nameDiv.classList.add('visible');
+            playFeedbackSound();
+            setTimeout(() => {
+                nameDiv.classList.remove('visible');
+            }, 1500);
+        });
+        */
+
+        // Login logic
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const dateInput = document.getElementById('dateInput').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            if (dateInput === '26.05.2026') {
+                // Hide login, show main content
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                // Optionally play a success sound
+                playFeedbackSound();
+                // Start background music if a source is set
+                const audio = document.getElementById('backgroundMusic');
+                if (audio.src) {
+                    audio.play().catch(e => console.warn('Audio play failed (likely autoplay blocked):', e));
+                }
+                // Ensure music plays on any user interaction if blocked initially
+                document.addEventListener('click', function tryPlayMusic() {
+                    const audio = document.getElementById('backgroundMusic');
+                    if (audio && audio.paused) {
+                        audio.play().catch(e => {});
+                    }
+                }, {once: true});
+            } else {
+                errorDiv.textContent = 'Geçersiz tarih. Lütfen 26.05.2026 giriniz.';
+                // shake effect? simple flash
+                errorDiv.style.opacity = '1';
+                setTimeout(() => { errorDiv.style.opacity = '0'; }, 1500);
+            }
+        });
+        // Allow Enter key to submit
+        document.getElementById('dateInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('loginBtn').click();
+            }
+        });
+
+        // Optional: attempt to resume audio context on user interaction (helps with autoplay policies)
+        document.addEventListener('click', () => {
+            if (window.AudioContext || window.webkitAudioContext) {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+            }
+        }, {once: true});
+    </script>
+</body>
+</html>
